@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bộ nhớ dịch thuật — ChatGPT Việt</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="tm-app">
+    <header class="page-header">
+      <a href="/" class="back-link">← Quay lại</a>
+      <h1>🈯 Bộ nhớ dịch thuật</h1>
+      <button id="theme-toggle" class="icon-btn" title="Đổi giao diện">🌙</button>
+    </header>
+
+    <!-- Stats bar -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-label">Cặp dịch thuật</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-latest">—</div>
+        <div class="stat-label">Cập nhật gần nhất</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">85%</div>
+        <div class="stat-label">Ngưỡng tương đồng</div>
+      </div>
+    </div>
+
+    <div class="admin-container">
+      <section class="admin-section">
+
+        <!-- Toolbar -->
+        <div class="tm-toolbar">
+          <div class="tm-search-wrap">
+            <input type="text" id="tm-search" placeholder="🔍 Tìm tiếng Trung hoặc tiếng Việt…" />
+          </div>
+          <div class="tm-actions">
+            <button id="btn-export-csv" class="btn-secondary btn-sm">⬇ Xuất CSV</button>
+            <button id="btn-export-json" class="btn-secondary btn-sm">⬇ Xuất JSON</button>
+            <label for="import-file" class="btn-primary btn-sm" style="cursor:pointer;">⬆ Nhập file</label>
+            <input type="file" id="import-file" accept=".csv,.json" style="display:none" />
+            <button id="btn-clear" class="btn-danger btn-sm">🗑 Xóa tất cả</button>
+          </div>
+        </div>
+
+        <!-- Import result banner -->
+        <div id="import-banner" class="import-banner hidden"></div>
+
+        <!-- Table -->
+        <div class="table-wrapper">
+          <table class="data-table" id="tm-table">
+            <thead>
+              <tr>
+                <th style="width:40px">#</th>
+                <th style="width:38%">Tiếng Trung</th>
+                <th style="width:38%">Tiếng Việt</th>
+                <th style="width:100px">Ngày lưu</th>
+                <th style="width:50px"></th>
+              </tr>
+            </thead>
+            <tbody id="tm-tbody">
+              <tr><td colspan="5" class="empty-row">Đang tải…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="tm-footer-info" class="tm-footer-info"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const theme = localStorage.getItem("theme") || "dark";
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script>
+    "use strict";
+
+    let allEntries = [];
+    let filtered = [];
+
+    async function loadStats() {
+      try {
+        const res = await fetch("/api/translation-memory/stats");
+        const data = await res.json();
+        document.getElementById("stat-total").textContent = data.total ?? 0;
+        document.getElementById("stat-latest").textContent = data.latest
+          ? new Date(data.latest).toLocaleDateString("vi-VN")
+          : "Chưa có";
+      } catch {}
+    }
+
+    async function loadEntries(q = "") {
+      const url = q ? `/api/translation-memory?q=${encodeURIComponent(q)}` : "/api/translation-memory";
+      try {
+        const res = await fetch(url);
+        allEntries = await res.json();
+        filtered = allEntries;
+        renderTable();
+      } catch (e) {
+        document.getElementById("tm-tbody").innerHTML =
+          `<tr><td colspan="5" class="empty-row">Lỗi tải dữ liệu: ${e.message}</td></tr>`;
+      }
+    }
+
+    function escHtml(str) {
+      if (!str) return "";
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "";
+      return new Date(iso).toLocaleDateString("vi-VN");
+    }
+
+    function truncate(str, n) {
+      if (!str) return "";
+      return str.length > n ? str.slice(0, n) + "…" : str;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tm-tbody");
+      const info = document.getElementById("tm-footer-info");
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-row">Chưa có cặp dịch thuật nào</td></tr>';
+        info.textContent = "";
+        return;
+      }
+
+      info.textContent = `Hiển thị ${filtered.length} / ${allEntries.length} mục`;
+
+      tbody.innerHTML = filtered.map((row, i) => `
+        <tr>
+          <td class="row-num">${i + 1}</td>
+          <td class="tm-cn" title="${escHtml(row.chinese_text)}">${escHtml(truncate(row.chinese_text, 120))}</td>
+          <td class="tm-vi" title="${escHtml(row.vietnamese_text)}">${escHtml(truncate(row.vietnamese_text, 120))}</td>
+          <td class="tm-date">${formatDate(row.created_at)}</td>
+          <td>
+            <button class="btn-icon-del" data-id="${row.id}" title="Xóa mục này">🗑</button>
+          </td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll(".btn-icon-del").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Xóa cặp dịch thuật này?")) return;
+          await fetch(`/api/translation-memory/${btn.dataset.id}`, { method: "DELETE" });
+          await loadEntries(document.getElementById("tm-search").value.trim());
+          await loadStats();
+        });
+      });
+    }
+
+    /* Search */
+    let searchTimer;
+    document.getElementById("tm-search").addEventListener("input", e => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => loadEntries(e.target.value.trim()), 300);
+    });
+
+    /* Export */
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      window.location.href = "/api/translation-memory/export?format=csv";
+    });
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      window.location.href = "/api/translation-memory/export?format=json";
+    });
+
+    /* Import */
+    document.getElementById("import-file").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("file", file);
+      const banner = document.getElementById("import-banner");
+      banner.textContent = "Đang nhập…";
+      banner.className = "import-banner info";
+      try {
+        const res = await fetch("/api/translation-memory/import", { method: "POST", body: fd });
+        const data = await res.json();
+        if (data.error) {
+          banner.textContent = "❌ Lỗi: " + data.error;
+          banner.className = "import-banner error";
+        } else {
+          banner.textContent = `✓ Đã nhập ${data.imported} cặp mới, bỏ qua ${data.skipped} trùng lặp.`;
+          banner.className = "import-banner success";
+          await loadEntries();
+          await loadStats();
+        }
+      } catch (err) {
+        banner.textContent = "❌ " + err.message;
+        banner.className = "import-banner error";
+      }
+      e.target.value = "";
+      setTimeout(() => { banner.className = "import-banner hidden"; }, 5000);
+    });
+
+    /* Clear all */
+    document.getElementById("btn-clear").addEventListener("click", async () => {
+      if (!confirm("Xóa TOÀN BỘ bộ nhớ dịch thuật? Hành động này không thể hoàn tác!")) return;
+      await fetch("/api/translation-memory/clear", { method: "POST" });
+      await loadEntries();
+      await loadStats();
+    });
+
+    /* Theme toggle */
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+      document.getElementById("theme-toggle").textContent = next === "dark" ? "☀️" : "🌙";
+    });
+    document.getElementById("theme-toggle").textContent =
+      (localStorage.getItem("theme") || "dark") === "dark" ? "☀️" : "🌙";
+
+    /* Init */
+    loadStats();
+    loadEntries();
+  </script>
+</body>
+</html>

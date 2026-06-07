@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cài đặt — ChatGPT Việt</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="settings-app">
+    <header class="page-header">
+      <a href="/" class="back-link">← Quay lại</a>
+      <h1>⚙️ Cài đặt</h1>
+      <button id="theme-toggle" class="icon-btn" title="Đổi giao diện">🌙</button>
+    </header>
+
+    <div class="settings-container">
+
+      <section class="settings-section">
+        <h2>Giao diện</h2>
+        <div class="setting-item">
+          <div class="setting-info">
+            <label>Giao diện tối / sáng</label>
+            <span class="setting-desc">Chuyển đổi giữa chế độ tối và sáng</span>
+          </div>
+          <div class="toggle-wrapper">
+            <input type="checkbox" id="theme-check" class="toggle-input" />
+            <label for="theme-check" class="toggle-label"></label>
+            <span class="toggle-text" id="theme-text">Tối</span>
+          </div>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <label>Chế độ mặc định</label>
+            <span class="setting-desc">Chế độ chat khi tạo cuộc trò chuyện mới</span>
+          </div>
+          <select id="default-mode" class="setting-select">
+            <option value="normal">💬 Thông thường</option>
+            <option value="translation">🈯 Dịch thuật</option>
+            <option value="code">💻 Lập trình</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h2>Bộ nhớ AI</h2>
+        <div class="setting-item">
+          <div class="setting-info">
+            <label>Thêm thông tin ghi nhớ</label>
+            <span class="setting-desc">AI sẽ dùng thông tin này để cá nhân hóa câu trả lời</span>
+          </div>
+        </div>
+        <div class="memory-form">
+          <input type="text" id="mem-key" placeholder="Tên thông tin (VD: Tên, Nghề nghiệp…)" />
+          <input type="text" id="mem-value" placeholder="Giá trị (VD: Minh, Lập trình viên…)" />
+          <button id="add-memory-btn" class="btn-primary">Thêm</button>
+        </div>
+        <div id="memory-list" class="memory-list"></div>
+        <button id="clear-memory-btn" class="btn-danger">🗑️ Xóa toàn bộ bộ nhớ</button>
+      </section>
+
+      <section class="settings-section">
+        <h2>Tài liệu đã tải lên</h2>
+        <p class="setting-desc">Quản lý các file TXT, SRT, MD đã tải lên để AI có thể tìm kiếm</p>
+        <div id="settings-docs-list" class="documents-list"></div>
+        <div class="upload-zone-mini" id="settings-drop-zone">
+          <label for="settings-file-input" class="upload-btn">📎 Tải file lên</label>
+          <input type="file" id="settings-file-input" accept=".txt,.srt,.md" multiple style="display:none" />
+          <span class="upload-hint">TXT, SRT, MD</span>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h2>Dữ liệu</h2>
+        <div class="setting-item">
+          <div class="setting-info">
+            <label>Xóa toàn bộ lịch sử chat</label>
+            <span class="setting-desc">Hành động này không thể hoàn tác</span>
+          </div>
+          <button id="clear-history-btn" class="btn-danger">Xóa lịch sử</button>
+        </div>
+      </section>
+
+      <div class="settings-save">
+        <button id="save-settings-btn" class="btn-primary btn-large">💾 Lưu cài đặt</button>
+        <span id="save-status" class="save-status"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const theme = localStorage.getItem("theme") || "dark";
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script src="/static/app.js"></script>
+  <script>
+    initSettingsPage();
+  </script>
+</body>
+</html>

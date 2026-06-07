@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatGPT Việt — Personal AI</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hljs-theme" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+  <div id="app">
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-icon">🤖</span>
+          <span class="brand-name">ChatGPT Việt</span>
+        </div>
+        <button id="sidebar-toggle" class="icon-btn" title="Ẩn sidebar">&#x2715;</button>
+      </div>
+
+      <button id="new-chat-btn" class="new-chat-btn">
+        <span>+</span> Cuộc trò chuyện mới
+      </button>
+
+      <div class="mode-selector">
+        <label class="mode-label">Chế độ</label>
+        <div class="mode-options">
+          <button class="mode-btn active" data-mode="normal" title="Trợ lý thông thường">
+            <span class="mode-icon">💬</span> Thông thường
+          </button>
+          <button class="mode-btn" data-mode="translation" title="Dịch Trung-Việt">
+            <span class="mode-icon">🈯</span> Dịch thuật
+          </button>
+          <button class="mode-btn" data-mode="code" title="Trợ lý lập trình">
+            <span class="mode-icon">💻</span> Lập trình
+          </button>
+        </div>
+      </div>
+
+      <div class="sessions-section">
+        <div class="sessions-header">
+          <span>Lịch sử trò chuyện</span>
+        </div>
+        <div id="sessions-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <a href="/settings" class="footer-link">⚙️ Cài đặt</a>
+        <a href="/admin" class="footer-link">🗄️ Bộ nhớ</a>
+        <a href="/translation-memory" class="footer-link">🈯 Bộ nhớ dịch thuật</a>
+        <button id="upload-btn" class="footer-link btn-link" title="Tải tài liệu lên">📄 Tài liệu</button>
+      </div>
+    </aside>
+
+    <!-- Sidebar open button (when collapsed) -->
+    <button id="sidebar-open" class="sidebar-open-btn" style="display:none" title="Mở sidebar">☰</button>
+
+    <!-- Main content -->
+    <main id="main">
+      <header id="main-header">
+        <div class="header-left">
+          <h2 id="session-title">ChatGPT Việt</h2>
+          <span id="mode-badge" class="mode-badge">Thông thường</span>
+        </div>
+        <div class="header-right">
+          <button id="search-btn" class="icon-btn" title="Tìm trong tài liệu">🔍</button>
+          <button id="export-btn" class="icon-btn" title="Xuất lịch sử">📥</button>
+          <button id="theme-toggle" class="icon-btn" title="Đổi giao diện">🌙</button>
+        </div>
+      </header>
+
+      <!-- Search panel -->
+      <div id="search-panel" class="search-panel hidden">
+        <div class="search-inner">
+          <input type="text" id="search-input" placeholder="Tìm kiếm trong tài liệu đã tải lên…" />
+          <button id="search-submit">Tìm</button>
+          <button id="search-close" class="icon-btn">✕</button>
+        </div>
+        <div id="search-results"></div>
+      </div>
+
+      <!-- Chat messages -->
+      <div id="chat-container">
+        <div id="welcome-screen">
+          <div class="welcome-icon">🤖</div>
+          <h1>ChatGPT Việt</h1>
+          <p>Trợ lý AI cá nhân của bạn — trả lời bằng tiếng Việt</p>
+          <div class="welcome-cards">
+            <div class="welcome-card" data-prompt="Giải thích ngắn gọn về trí tuệ nhân tạo là gì?">
+              💡 Giải thích AI là gì?
+            </div>
+            <div class="welcome-card" data-prompt="Viết cho tôi một đoạn code Python để đọc file CSV">
+              💻 Viết code Python đọc CSV
+            </div>
+            <div class="welcome-card" data-prompt="Dịch đoạn văn này sang tiếng Việt: 这是一个测试">
+              🈯 Dịch tiếng Trung sang Việt
+            </div>
+            <div class="welcome-card" data-prompt="Tóm tắt các điểm quan trọng tôi cần nhớ về học máy">
+              📚 Tóm tắt về học máy
+            </div>
+          </div>
+        </div>
+        <div id="messages-list"></div>
+      </div>
+
+      <!-- Input area -->
+      <div id="input-area">
+        <div id="file-preview" class="file-preview hidden"></div>
+        <div class="input-row">
+          <label for="file-input" class="attach-btn icon-btn" title="Đính kèm file">📎</label>
+          <input type="file" id="file-input" accept=".txt,.srt,.md" style="display:none" />
+          <textarea
+            id="message-input"
+            placeholder="Nhập tin nhắn… (Shift+Enter để xuống dòng)"
+            rows="1"
+          ></textarea>
+          <button id="send-btn" class="send-btn" title="Gửi (Enter)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+        <div class="input-footer">
+          <span id="char-count" class="char-count"></span>
+          <span class="disclaimer">AI có thể mắc lỗi. Hãy kiểm tra thông tin quan trọng.</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Upload modal -->
+  <div id="upload-modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Quản lý tài liệu</h3>
+        <button class="modal-close icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="upload-zone" id="drop-zone">
+          <div class="upload-icon">📂</div>
+          <p>Kéo thả file vào đây hoặc</p>
+          <label for="modal-file-input" class="upload-btn">Chọn file</label>
+          <input type="file" id="modal-file-input" accept=".txt,.srt,.md" multiple style="display:none" />
+          <p class="upload-hint">Hỗ trợ: TXT, SRT, MD</p>
+        </div>
+        <div id="documents-list" class="documents-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export modal -->
+  <div id="export-modal" class="modal hidden">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <h3>Xuất lịch sử</h3>
+        <button class="modal-close icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Chọn định dạng xuất:</p>
+        <div class="export-options">
+          <button class="export-opt" data-format="txt">📄 Văn bản (.txt)</button>
+          <button class="export-opt" data-format="json">📋 JSON (.json)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

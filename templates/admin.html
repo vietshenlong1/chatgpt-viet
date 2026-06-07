@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bộ nhớ Admin — ChatGPT Việt</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="admin-app">
+    <header class="page-header">
+      <a href="/" class="back-link">← Quay lại</a>
+      <h1>🗄️ Quản trị bộ nhớ</h1>
+      <button id="theme-toggle" class="icon-btn" title="Đổi giao diện">🌙</button>
+    </header>
+
+    <!-- Stats bar -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-sessions">—</div>
+        <div class="stat-label">Phiên chat</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-messages">—</div>
+        <div class="stat-label">Tin nhắn</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-memories">—</div>
+        <div class="stat-label">Ký ức</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-documents">—</div>
+        <div class="stat-label">Tài liệu</div>
+      </div>
+    </div>
+
+    <div class="admin-container">
+
+      <!-- Memory DB -->
+      <section class="admin-section">
+        <div class="section-header">
+          <h2>🧠 Bảng bộ nhớ (memory)</h2>
+          <button id="refresh-memory" class="btn-secondary btn-sm">↻ Làm mới</button>
+        </div>
+        <div class="add-row">
+          <input type="text" id="admin-mem-key" placeholder="Key" />
+          <input type="text" id="admin-mem-value" placeholder="Value" />
+          <button id="admin-add-memory" class="btn-primary btn-sm">+ Thêm</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="memory-table">
+            <thead>
+              <tr><th>#</th><th>Key</th><th>Value</th><th>Cập nhật</th><th></th></tr>
+            </thead>
+            <tbody id="memory-tbody"></tbody>
+          </table>
+        </div>
+        <button id="clear-all-memory" class="btn-danger btn-sm">🗑️ Xóa toàn bộ bộ nhớ</button>
+      </section>
+
+      <!-- Sessions -->
+      <section class="admin-section">
+        <div class="section-header">
+          <h2>💬 Phiên trò chuyện</h2>
+          <button id="refresh-sessions" class="btn-secondary btn-sm">↻ Làm mới</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="sessions-table">
+            <thead>
+              <tr><th>ID</th><th>Tiêu đề</th><th>Chế độ</th><th>Cập nhật</th><th></th></tr>
+            </thead>
+            <tbody id="sessions-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Documents -->
+      <section class="admin-section">
+        <div class="section-header">
+          <h2>📄 Tài liệu đã tải lên</h2>
+          <button id="refresh-docs" class="btn-secondary btn-sm">↻ Làm mới</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="docs-table">
+            <thead>
+              <tr><th>#</th><th>Tên file</th><th>Loại</th><th>Kích thước</th><th>Ngày tải</th><th></th></tr>
+            </thead>
+            <tbody id="docs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const theme = localStorage.getItem("theme") || "dark";
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script src="/static/app.js"></script>
+  <script>
+    initAdminPage();
+  </script>
+</body>
+</html>
